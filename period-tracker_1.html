@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="סלנה">
+<meta name="theme-color" content="#D4537E">
+<title>סלנה</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.31.0/iconfont/tabler-icons.min.css">
+<style>
+  :root {
+    --pink: #D4537E;
+    --pink-light: #FBEAF0;
+    --pink-dark: #72243E;
+    --yellow-light: #FAEEDA;
+    --yellow: #EF9F27;
+    --yellow-dark: #633806;
+    --bg: #F9F5F7;
+    --card: #FFFFFF;
+    --border: #EDD8E3;
+    --text: #2D1A24;
+    --text-secondary: #9B7589;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  .app { max-width: 430px; margin: 0 auto; padding: 0 0 80px; }
+
+  .header { background: var(--card); border-bottom: 1px solid var(--border); padding: 16px 20px 12px; position: sticky; top: 0; z-index: 10; }
+  .header h1 { font-size: 20px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .header h1 i { color: var(--pink); }
+
+  #alert-area { padding: 12px 16px 0; }
+  .alert-banner { border-radius: var(--radius-sm); padding: 12px 14px; display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .alert-banner.warning { background: var(--yellow-light); color: var(--yellow-dark); border: 1px solid var(--yellow); }
+  .alert-banner.info { background: var(--pink-light); color: var(--pink-dark); border: 1px solid var(--pink); }
+  .alert-banner i { font-size: 18px; flex-shrink: 0; }
+
+  .tabs { display: flex; gap: 4px; padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--border); }
+  .tab { flex: 1; padding: 8px 4px; text-align: center; font-size: 11px; border-radius: var(--radius-sm); cursor: pointer; color: var(--text-secondary); border: none; background: none; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .tab i { font-size: 18px; }
+  .tab.active { background: var(--pink-light); color: var(--pink-dark); font-weight: 600; }
+
+  .page { display: none; padding: 16px; }
+  .page.active { display: block; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+  .card h3 { font-size: 15px; font-weight: 600; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .card h3 i { color: var(--pink); }
+
+  .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .cal-header button { background: none; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 12px; cursor: pointer; font-size: 14px; color: var(--text); }
+  .cal-header span { font-weight: 600; font-size: 15px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+  .cal-day-name { font-size: 10px; color: var(--text-secondary); text-align: center; padding: 4px 0; font-weight: 500; }
+  .cal-day { font-size: 12px; text-align: center; padding: 5px 2px; border-radius: 8px; cursor: pointer; min-height: 38px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .cal-day:active { opacity: 0.7; }
+  .cal-day.period { background: var(--pink-light); color: var(--pink-dark); font-weight: 600; }
+  .cal-day.predicted { background: var(--pink-light); color: var(--pink); opacity: 0.6; }
+  .cal-day.reminder-day { background: var(--yellow-light); color: var(--yellow-dark); }
+  .cal-day.today { border: 2px solid var(--pink); font-weight: 600; }
+  .cal-day.empty { cursor: default; }
+  .cal-day .mood-dot { width: 5px; height: 5px; border-radius: 50%; }
+
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-secondary); }
+  .legend-box { width: 12px; height: 12px; border-radius: 4px; }
+
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .stat-card { background: var(--pink-light); border-radius: var(--radius-sm); padding: 14px; }
+  .stat-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; }
+  .stat-value { font-size: 26px; font-weight: 700; color: var(--pink-dark); }
+  .stat-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+  .btn-row { display: flex; gap: 8px; margin-bottom: 14px; }
+  .btn-pink { flex: 1; padding: 12px; border-radius: var(--radius-sm); border: none; background: var(--pink); color: white; font-size: 14px; cursor: pointer; font-weight: 600; }
+  .btn-outline { flex: 1; padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: none; color: var(--text); font-size: 14px; cursor: pointer; }
+
+  .section-label { font-size: 13px; color: var(--text-secondary); font-weight: 500; margin-bottom: 8px; margin-top: 14px; }
+  .section-label:first-of-type { margin-top: 0; }
+  .mood-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .mood-btn { padding: 10px 4px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg); cursor: pointer; text-align: center; font-size: 20px; transition: all 0.15s; }
+  .mood-btn.selected { border: 2px solid var(--pink); background: var(--pink-light); }
+  .mood-btn span { display: block; font-size: 10px; color: var(--text-secondary); margin-top: 3px; }
+  .symptom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .symptom-btn { padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg); cursor: pointer; font-size: 13px; color: var(--text); text-align: right; display: flex; align-items: center; gap: 8px; }
+  .symptom-btn.selected { border: 2px solid var(--pink); background: var(--pink-light); color: var(--pink-dark); font-weight: 500; }
+  .symptom-btn i { font-size: 16px; color: var(--pink); }
+  .save-btn { width: 100%; margin-top: 16px; padding: 13px; border-radius: var(--radius-sm); border: none; background: var(--pink); color: white; font-size: 15px; font-weight: 600; cursor: pointer; }
+
+  .reminder-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .reminder-row:last-of-type { border-bottom: none; }
+  .reminder-label { font-size: 14px; font-weight: 500; }
+  .reminder-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+  .toggle { width: 44px; height: 26px; border-radius: 13px; border: none; cursor: pointer; position: relative; transition: background 0.2s; flex-shrink: 0; }
+  .toggle.on { background: var(--pink); }
+  .toggle.off { background: #D1C4CB; }
+  .toggle::after { content:''; position: absolute; width: 20px; height: 20px; border-radius: 50%; background: white; top: 3px; transition: left 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+  .toggle.on::after { left: 21px; }
+  .toggle.off::after { left: 3px; }
+  .days-selector { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 4px; }
+  .day-chip { padding: 7px 14px; border-radius: 20px; border: 1px solid var(--border); font-size: 13px; cursor: pointer; color: var(--text-secondary); background: none; }
+  .day-chip.selected { background: var(--pink-light); border-color: var(--pink); color: var(--pink-dark); font-weight: 600; }
+  .next-reminder-box { background: var(--bg); border-radius: var(--radius-sm); padding: 12px; margin-top: 14px; }
+  .next-reminder-box .label { font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; }
+  .next-reminder-box .value { font-size: 15px; font-weight: 600; color: var(--text); }
+
+  .history-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .history-item:last-child { border-bottom: none; }
+  .history-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
+  .history-date { font-weight: 600; }
+  .history-dur { color: var(--pink); font-weight: 600; }
+  .history-tags { display: flex; gap: 5px; flex-wrap: wrap; }
+  .tag { font-size: 11px; padding: 3px 8px; border-radius: 20px; background: var(--bg); color: var(--text-secondary); border: 1px solid var(--border); }
+
+  .empty-state { text-align: center; padding: 24px; color: var(--text-secondary); font-size: 13px; }
+
+  .toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); background: var(--text); color: white; padding: 10px 20px; border-radius: 20px; font-size: 13px; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 99; white-space: nowrap; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1><i class="ti ti-heart-filled"></i> מעקב מחזור</h1>
+  </div>
+
+  <div id="alert-area"></div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('calendar')"><i class="ti ti-calendar"></i>לוח שנה</button>
+    <button class="tab" onclick="switchTab('log')"><i class="ti ti-edit"></i>יומן</button>
+    <button class="tab" onclick="switchTab('reminders')"><i class="ti ti-bell"></i>תזכורות</button>
+    <button class="tab" onclick="switchTab('history')"><i class="ti ti-list"></i>היסטוריה</button>
+  </div>
+
+  <div id="page-calendar" class="page active">
+    <div class="legend">
+      <div class="legend-item"><div class="legend-box" style="background:var(--pink-light);border:1px solid var(--pink)"></div>מחזור</div>
+      <div class="legend-item"><div class="legend-box" style="background:var(--pink-light);opacity:0.5;border:1px solid var(--pink)"></div>תחזית</div>
+      <div class="legend-item"><div class="legend-box" style="background:var(--yellow-light);border:1px solid var(--yellow)"></div>תזכורת</div>
+      <div class="legend-item"><div class="legend-box" style="border:2px solid var(--pink);background:none"></div>היום</div>
+    </div>
+    <div class="card">
+      <div class="cal-header">
+        <button onclick="changeMonth(-1)">&#8250;</button>
+        <span id="month-label"></span>
+        <button onclick="changeMonth(1)">&#8249;</button>
+      </div>
+      <div class="cal-grid" id="cal-grid">
+        <div class="cal-day-name">א</div><div class="cal-day-name">ב</div><div class="cal-day-name">ג</div><div class="cal-day-name">ד</div><div class="cal-day-name">ה</div><div class="cal-day-name">ו</div><div class="cal-day-name">ש</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label">ימים למחזור הבא</div>
+        <div class="stat-value" id="days-until">—</div>
+        <div class="stat-sub" id="next-date">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">אורך מחזור ממוצע</div>
+        <div class="stat-value" id="avg-cycle">28</div>
+        <div class="stat-sub">ימים</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-pink" onclick="logPeriodStart()"><i class="ti ti-plus"></i> התחלת מחזור</button>
+      <button class="btn-outline" onclick="logPeriodEnd()"><i class="ti ti-check"></i> סיום מחזור</button>
+    </div>
+  </div>
+
+  <div id="page-log" class="page">
+    <div class="card">
+      <h3><i class="ti ti-edit"></i>יומן להיום</h3>
+      <div class="section-label">מצב רוח</div>
+      <div class="mood-grid">
+        <div class="mood-btn" onclick="selectMood(0)" id="mood-0">😊<span>טוב</span></div>
+        <div class="mood-btn" onclick="selectMood(1)" id="mood-1">😔<span>עצוב</span></div>
+        <div class="mood-btn" onclick="selectMood(2)" id="mood-2">😠<span>עצבני</span></div>
+        <div class="mood-btn" onclick="selectMood(3)" id="mood-3">😴<span>עייף</span></div>
+        <div class="mood-btn" onclick="selectMood(4)" id="mood-4">😰<span>חרדה</span></div>
+        <div class="mood-btn" onclick="selectMood(5)" id="mood-5">🥰<span>אוהב</span></div>
+        <div class="mood-btn" onclick="selectMood(6)" id="mood-6">😤<span>מתוח</span></div>
+        <div class="mood-btn" onclick="selectMood(7)" id="mood-7">😌<span>רגוע</span></div>
+      </div>
+      <div class="section-label">סימפטומים</div>
+      <div class="symptom-grid">
+        <button class="symptom-btn" onclick="toggleSymptom(0)" id="sym-0"><i class="ti ti-mood-sad"></i>כאבי בטן</button>
+        <button class="symptom-btn" onclick="toggleSymptom(1)" id="sym-1"><i class="ti ti-bolt"></i>כאב ראש</button>
+        <button class="symptom-btn" onclick="toggleSymptom(2)" id="sym-2"><i class="ti ti-circle"></i>נפיחות</button>
+        <button class="symptom-btn" onclick="toggleSymptom(3)" id="sym-3"><i class="ti ti-zzz"></i>עייפות</button>
+        <button class="symptom-btn" onclick="toggleSymptom(4)" id="sym-4"><i class="ti ti-activity"></i>כאבי גב</button>
+        <button class="symptom-btn" onclick="toggleSymptom(5)" id="sym-5"><i class="ti ti-ripple"></i>בחילה</button>
+        <button class="symptom-btn" onclick="toggleSymptom(6)" id="sym-6"><i class="ti ti-apple"></i>תיאבון מוגבר</button>
+        <button class="symptom-btn" onclick="toggleSymptom(7)" id="sym-7"><i class="ti ti-droplet"></i>אקנה</button>
+      </div>
+      <button class="save-btn" onclick="saveLog()">💾 שמור יומן</button>
+    </div>
+  </div>
+
+  <div id="page-reminders" class="page">
+    <div class="card">
+      <h3><i class="ti ti-bell"></i>תזכורות לפני המחזור</h3>
+      <div class="section-label" style="margin-top:0">כמה ימים לפני?</div>
+      <div class="days-selector" id="days-selector"></div>
+      <div style="margin-top:8px">
+        <div class="reminder-row">
+          <div><div class="reminder-label">תזכורת מוקדמת</div><div class="reminder-sub" id="early-sub">—</div></div>
+          <button class="toggle on" id="toggle-early" onclick="toggleReminder('early')"></button>
+        </div>
+        <div class="reminder-row">
+          <div><div class="reminder-label">יום לפני</div><div class="reminder-sub" id="day-before-sub">—</div></div>
+          <button class="toggle on" id="toggle-daybefore" onclick="toggleReminder('daybefore')"></button>
+        </div>
+        <div class="reminder-row">
+          <div><div class="reminder-label">ביום עצמו</div><div class="reminder-sub" id="same-day-sub">—</div></div>
+          <button class="toggle off" id="toggle-sameday" onclick="toggleReminder('sameday')"></button>
+        </div>
+      </div>
+      <div class="next-reminder-box">
+        <div class="label">התזכורת הקרובה</div>
+        <div class="value" id="next-reminder-text">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="page-history" class="page">
+    <div class="card">
+      <h3><i class="ti ti-calendar-stats"></i>מחזורים אחרונים</h3>
+      <div id="history-list"></div>
+    </div>
+    <div class="card">
+      <h3><i class="ti ti-notes"></i>יומנים אחרונים</h3>
+      <div id="log-history-list"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const MONTHS_HE = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+const MOODS = ['😊','😔','😠','😴','😰','🥰','😤','😌'];
+const MOOD_COLORS = {'😊':'#3B6D11','😔':'#185FA5','😠':'#A32D2D','😴':'#534AB7','😰':'#854F0B','🥰':'#993556','😤':'#854F0B','😌':'#0F6E56'};
+const SYMPTOMS = ['כאבי בטן','כאב ראש','נפיחות','עייפות','כאבי גב','בחילה','תיאבון מוגבר','אקנה'];
+
+let today = new Date();
+let viewYear = today.getFullYear();
+let viewMonth = today.getMonth();
+
+// Load from localStorage or use defaults
+function loadData() {
+  try {
+    let saved = localStorage.getItem('period-tracker-data');
+    if (saved) return JSON.parse(saved, (k,v) => {
+      if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(v)) return new Date(v);
+      return v;
+    });
+  } catch(e) {}
+  return {
+    periods: [
+      { start: new Date(2025,1,10), end: new Date(2025,1,15) },
+      { start: new Date(2025,2,10), end: new Date(2025,2,15) },
+      { start: new Date(2025,3,9),  end: new Date(2025,3,14) },
+      { start: new Date(2025,4,7),  end: new Date(2025,4,12) },
+    ],
+    logs: {},
+    reminderDays: 3,
+    reminders: { early: true, daybefore: true, sameday: false }
+  };
+}
+
+function saveData() {
+  try { localStorage.setItem('period-tracker-data', JSON.stringify(state)); } catch(e) {}
+}
+
+let state = loadData();
+let { periods, logs, reminderDays, reminders } = state;
+let selectedMood = null;
+let selectedSymptoms = new Set();
+
+function toKey(d) { return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+function getDaysBetween(a,b) { return Math.round((b-a)/(1000*60*60*24)); }
+function addDays(d,n) { let r=new Date(d); r.setDate(r.getDate()+n); return r; }
+function fmtDate(d) { return d.getDate()+' '+MONTHS_HE[d.getMonth()]; }
+
+function getAvgCycle() {
+  if(periods.length<2) return 28;
+  let diffs=[];
+  for(let i=1;i<periods.length;i++) diffs.push(getDaysBetween(periods[i-1].start,periods[i].start));
+  return Math.round(diffs.reduce((a,b)=>a+b,0)/diffs.length);
+}
+
+function getNextPredicted() {
+  if(!periods.length) return null;
+  let last=periods[periods.length-1].start;
+  let avg=getAvgCycle();
+  let next=new Date(last);
+  next.setDate(next.getDate()+avg);
+  while(next<today) next.setDate(next.getDate()+avg);
+  return next;
+}
+
+function isPeriodDay(d) {
+  for(let p of periods) {
+    let cur=new Date(p.start), end=p.end||p.start;
+    while(cur<=end) { if(toKey(cur)===toKey(d)) return true; cur.setDate(cur.getDate()+1); }
+  }
+  return false;
+}
+
+function isPredictedDay(d) {
+  if(isPeriodDay(d)) return false;
+  let next=getNextPredicted(); if(!next) return false;
+  for(let i=0;i<5;i++) { if(toKey(addDays(next,i))===toKey(d)) return true; }
+  return false;
+}
+
+function isReminderDay(d) {
+  let next=getNextPredicted(); if(!next) return false;
+  let key=toKey(d);
+  if(reminders.early && toKey(addDays(next,-reminderDays))===key) return true;
+  if(reminders.daybefore && toKey(addDays(next,-1))===key) return true;
+  if(reminders.sameday && toKey(next)===key) return true;
+  return false;
+}
+
+function getNextReminderDate() {
+  let next=getNextPredicted(); if(!next) return null;
+  let candidates=[];
+  if(reminders.early) candidates.push(addDays(next,-reminderDays));
+  if(reminders.daybefore) candidates.push(addDays(next,-1));
+  if(reminders.sameday) candidates.push(next);
+  return candidates.filter(d=>d>=today).sort((a,b)=>a-b)[0]||null;
+}
+
+function renderAlertBanner() {
+  let area=document.getElementById('alert-area');
+  area.innerHTML='';
+  let next=getNextPredicted(); if(!next) return;
+  let diff=getDaysBetween(today,next);
+  if(diff===0) {
+    area.innerHTML=`<div class="alert-banner info"><i class="ti ti-heart"></i><div>המחזור צפוי להתחיל היום — היי מוכנה! 🌸</div></div>`;
+  } else if(reminders.early && diff===reminderDays) {
+    area.innerHTML=`<div class="alert-banner warning"><i class="ti ti-bell"></i><div>תזכורת: המחזור צפוי בעוד ${diff} ימים (${fmtDate(next)})</div></div>`;
+  } else if(reminders.daybefore && diff===1) {
+    area.innerHTML=`<div class="alert-banner warning"><i class="ti ti-bell"></i><div>תזכורת: המחזור צפוי מחר (${fmtDate(next)})</div></div>`;
+  }
+}
+
+function renderCalendar() {
+  let grid=document.getElementById('cal-grid');
+  grid.querySelectorAll('.cal-day').forEach(c=>c.remove());
+  document.getElementById('month-label').textContent=MONTHS_HE[viewMonth]+' '+viewYear;
+  let first=new Date(viewYear,viewMonth,1);
+  let startDow=(first.getDay()+1)%7;
+  let daysInMonth=new Date(viewYear,viewMonth+1,0).getDate();
+  for(let i=0;i<startDow;i++) { let el=document.createElement('div'); el.className='cal-day empty'; grid.appendChild(el); }
+  for(let d=1;d<=daysInMonth;d++) {
+    let date=new Date(viewYear,viewMonth,d);
+    let el=document.createElement('div'); el.className='cal-day';
+    let num=document.createElement('span'); num.textContent=d; el.appendChild(num);
+    if(isPeriodDay(date)) el.classList.add('period');
+    else if(isReminderDay(date)) el.classList.add('reminder-day');
+    else if(isPredictedDay(date)) el.classList.add('predicted');
+    if(toKey(date)===toKey(today)) el.classList.add('today');
+    let log=logs[toKey(date)];
+    if(log&&log.mood) { let dot=document.createElement('div'); dot.className='mood-dot'; dot.style.background=MOOD_COLORS[log.mood]||'#888'; el.appendChild(dot); }
+    grid.appendChild(el);
+  }
+  updateStats();
+  renderAlertBanner();
+}
+
+function updateStats() {
+  let next=getNextPredicted();
+  document.getElementById('avg-cycle').textContent=getAvgCycle();
+  if(next) {
+    let diff=getDaysBetween(today,next);
+    document.getElementById('days-until').textContent=diff>0?diff:'היום';
+    document.getElementById('next-date').textContent=fmtDate(next);
+  }
+}
+
+function renderReminderPage() {
+  let sel=document.getElementById('days-selector');
+  sel.innerHTML='';
+  [2,3,5,7].forEach(n=>{
+    let btn=document.createElement('button');
+    btn.className='day-chip'+(n===reminderDays?' selected':'');
+    btn.textContent=n+' ימים';
+    btn.onclick=()=>{ reminderDays=n; state.reminderDays=n; saveData(); renderReminderPage(); renderCalendar(); };
+    sel.appendChild(btn);
+  });
+  let next=getNextPredicted();
+  if(next) {
+    document.getElementById('early-sub').textContent=fmtDate(addDays(next,-reminderDays))+' — '+reminderDays+' ימים לפני';
+    document.getElementById('day-before-sub').textContent=fmtDate(addDays(next,-1))+' — יום לפני';
+    document.getElementById('same-day-sub').textContent=fmtDate(next)+' — ביום עצמו';
+    let nr=getNextReminderDate();
+    document.getElementById('next-reminder-text').textContent=nr?(getDaysBetween(today,nr)===0?'היום! 🔔':fmtDate(nr)+' (בעוד '+getDaysBetween(today,nr)+' ימים)'):'אין תזכורות פעילות';
+  }
+}
+
+function toggleReminder(type) {
+  reminders[type]=!reminders[type];
+  state.reminders=reminders;
+  saveData();
+  document.getElementById('toggle-'+type).className='toggle '+(reminders[type]?'on':'off');
+  renderReminderPage(); renderCalendar();
+}
+
+function renderHistory() {
+  let list=document.getElementById('history-list');
+  list.innerHTML='';
+  let shown=periods.slice(-5).reverse();
+  if(!shown.length) { list.innerHTML='<div class="empty-state">עוד לא נרשמו מחזורים</div>'; }
+  else for(let p of shown) {
+    let dur=p.end?getDaysBetween(p.start,p.end)+1:'?';
+    let el=document.createElement('div'); el.className='history-item';
+    el.innerHTML=`<div class="history-top"><span class="history-date">${p.start.getDate()} ${MONTHS_HE[p.start.getMonth()]} ${p.start.getFullYear()}</span><span class="history-dur">${dur} ימים</span></div>`;
+    list.appendChild(el);
+  }
+  let logList=document.getElementById('log-history-list');
+  logList.innerHTML='';
+  let entries=Object.entries(logs).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,5);
+  if(!entries.length) { logList.innerHTML='<div class="empty-state">עוד לא נרשמו יומנים</div>'; return; }
+  for(let [key,log] of entries) {
+    let parts=key.split('-');
+    let dateStr=parts[2]+' '+MONTHS_HE[parseInt(parts[1])-1];
+    let tags=(log.symptoms||[]).map(s=>`<span class="tag">${s}</span>`).join('');
+    let el=document.createElement('div'); el.className='history-item';
+    el.innerHTML=`<div class="history-top"><span class="history-date">${log.mood||''} ${dateStr}</span></div><div class="history-tags">${tags}</div>`;
+    logList.appendChild(el);
+  }
+}
+
+function switchTab(name) {
+  const names=['calendar','log','reminders','history'];
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',names[i]===name));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  if(name==='history') renderHistory();
+  if(name==='reminders') renderReminderPage();
+}
+
+function selectMood(idx) {
+  selectedMood=MOODS[idx];
+  document.querySelectorAll('.mood-btn').forEach((b,i)=>b.classList.toggle('selected',i===idx));
+}
+
+function toggleSymptom(idx) {
+  let sym=SYMPTOMS[idx], btn=document.getElementById('sym-'+idx);
+  if(selectedSymptoms.has(sym)) { selectedSymptoms.delete(sym); btn.classList.remove('selected'); }
+  else { selectedSymptoms.add(sym); btn.classList.add('selected'); }
+}
+
+function saveLog() {
+  if(!selectedMood&&selectedSymptoms.size===0) { showToast('בחרי לפחות מצב רוח או סימפטום'); return; }
+  logs[toKey(today)]={mood:selectedMood,symptoms:[...selectedSymptoms]};
+  state.logs=logs; saveData();
+  showToast('היומן נשמר ✓');
+  renderCalendar();
+}
+
+function logPeriodStart() {
+  periods.push({start:new Date(today),end:null});
+  state.periods=periods; saveData();
+  viewYear=today.getFullYear(); viewMonth=today.getMonth();
+  renderCalendar(); showToast('מחזור החל 🌸');
+}
+
+function logPeriodEnd() {
+  if(periods.length>0&&!periods[periods.length-1].end) {
+    periods[periods.length-1].end=new Date(today);
+    state.periods=periods; saveData();
+    renderCalendar(); showToast('מחזור הסתיים');
+  }
+}
+
+function changeMonth(dir) {
+  viewMonth+=dir;
+  if(viewMonth>11){viewMonth=0;viewYear++;}
+  if(viewMonth<0){viewMonth=11;viewYear--;}
+  renderCalendar();
+}
+
+function showToast(msg) {
+  let t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+renderCalendar();
+renderReminderPage();
+</script>
+</body>
+</html>
